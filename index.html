@@ -96,6 +96,28 @@ body{background:radial-gradient(120% 75% at 70% 80%,#8a4a5e 0%,#2b2466 42%,#080d
 .lights{animation:pulse 1.6s ease-in-out infinite;transform-origin:35px 56px}
 #magi{width:min(98vw,500px);max-height:25vh}
 @media (prefers-reduced-motion:reduce){.lights{animation:none}}
+/* ---- mobile ---- */
+#gift{width:clamp(128px,min(46vw,22vh),190px);container-type:inline-size;touch-action:manipulation}
+.cover{padding:10% 7% 0;gap:4cqw}
+.cover .lab{font-size:6.4cqw;line-height:1.4;padding:3cqw 4cqw;overflow-wrap:anywhere}
+.cover .lab b{font-size:7cqw}
+.cover .urg{font-size:7cqw;padding:0 7cqw}
+.cover .tag{font-size:6cqw;bottom:5%}
+.cover .tape{bottom:19%}.cover .knot{bottom:calc(19% - 12px);width:32px;height:32px;margin-left:-16px}
+.card{width:min(94vw,460px);max-height:calc(100vh - 128px);max-height:calc(100dvh - 128px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 16px}
+.card p{font-size:clamp(15px,4vw,18px);line-height:1.7;margin-bottom:10px}
+.stamp{position:relative;right:auto!important;bottom:auto!important;width:max-content;margin:-38px 0 0}
+.card .again{min-height:44px;padding:8px 20px;margin-top:12px;touch-action:manipulation}
+#mute{width:44px;height:44px}
+@media (max-width:360px){.card{padding:14px}.card h2{font-size:19px!important}.card p,.card p.dec{font-size:14.5px}.card p.fno{font-size:11px}}
+@media (orientation:landscape) and (max-height:500px){
+ .stage{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto;align-content:center;align-items:center;justify-items:center;column-gap:12px;padding:8px max(70px,env(safe-area-inset-right)) 8px max(70px,env(safe-area-inset-left))}
+ .stage h1{font-size:24px;grid-area:1/1}.stage .org{grid-area:2/1;margin:0}.stage .hint{grid-area:3/1;margin:6px 0 0!important;font-size:14px}
+ #gift{grid-area:4/1;width:min(128px,30vh);margin-top:20px}
+ #magi{grid-area:1/2/5/3;width:100%;max-height:70vh;margin:0}
+ #tree,#angel{height:18vh}
+ .card{width:min(80vw,600px);max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}
+}
 </style>
 </head>
 <body>
@@ -229,7 +251,7 @@ function play(){if(muted)return;try{ac=ac||new (window.AudioContext||window.webk
 $('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'🔕':'🔔';if(!muted)play()};
 /* ---- open ---- */
 let opened=false,typer;
-function type(txt){const el=$('#msg');el.textContent='';let i=0;clearInterval(typer);typer=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i>=txt.length){clearInterval(typer);document.body.classList.add('typed')}},24)}
+function type(txt){const el=$('#msg');el.style.minHeight='';el.textContent=txt;el.style.minHeight=el.offsetHeight+'px';el.textContent='';$('#card').scrollTop=0;let i=0;clearInterval(typer);typer=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i>=txt.length){clearInterval(typer);document.body.classList.add('typed')}},24)}
 function open(){if(opened)return;opened=true;
   $('#gift').classList.add('open');document.body.classList.add('go');$('#mute').hidden=false;
   if(navigator.vibrate)try{navigator.vibrate([40,40,80])}catch(e){}
