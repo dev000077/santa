@@ -134,6 +134,22 @@ body{background:radial-gradient(120% 75% at 70% 80%,#8a4a5e 0%,#2b2466 42%,#080d
 /* knot in the centre */
 .cover .tape{top:calc(52% - 8px);bottom:auto}
 .cover .knot{top:calc(52% - 7cqw);bottom:auto}
+/* ---- stamp fix + small phones ---- */
+.card .stamp{position:static;display:block;width:max-content;max-width:90%;margin:10px auto 0;text-align:center;font-size:clamp(14px,4.2vw,17px)!important;transform:rotate(-5deg) scale(1.3)}
+@keyframes thud{to{opacity:.9;transform:rotate(-5deg) scale(1)}}
+.card{overflow-x:hidden}
+@media (max-height:740px){.card{padding:14px 16px}.card p,.card p.dec{font-size:14px;line-height:1.6;margin-bottom:6px!important}.card p.fno{font-size:11px}.card h2{font-size:19px!important}.card .again{margin-top:8px}}
+/* ---- keep the scene around the opened card ---- */
+.show #angel,.show #tree{opacity:1;height:12vh}
+.show #mute{right:auto;left:calc(50% - 22px)}
+.show #magi{position:fixed;left:0;right:0;margin:0 auto;bottom:env(safe-area-inset-bottom,0px);width:min(98vw,500px);height:19vh;max-height:19vh}
+.show .card{top:calc(13vh + env(safe-area-inset-top,0px));transform:translate(-50%,0) scale(1);max-height:calc(100vh - 33vh);max-height:calc(100dvh - 33dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+@media (orientation:landscape) and (max-height:500px){
+ .show .card{left:30%;top:8px;width:56vw;max-height:calc(100dvh - 16px)}
+ .show #magi{left:auto;right:0;width:40vw;height:55vh;max-height:55vh}
+ .show #tree{opacity:0}.show #angel{height:18vh}
+ .show #mute{left:auto;right:8px;top:auto;bottom:8px}
+}
 </style>
 </head>
 <body>
@@ -263,12 +279,18 @@ let ac,muted=false,mt=null;
 const N={E4:329.6,G4:392,C4:261.6,D4:293.7,F4:349.2,A4:440,B4:493.9,C5:523.3};
 const TUNE=[['E4',.25],['E4',.25],['E4',.5],['E4',.25],['E4',.25],['E4',.5],['E4',.25],['G4',.25],['C4',.375],['D4',.125],['E4',1],
  ['F4',.25],['F4',.25],['F4',.375],['F4',.125],['F4',.25],['E4',.25],['E4',.25],['E4',.125],['E4',.125],['E4',.25],['D4',.25],['D4',.25],['E4',.25],['D4',.5],['G4',.5]];
-function play(){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let at=ac.currentTime+.05;
-  for(const [n,d] of TUNE){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=N[n];g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.16,at+.02);g.gain.exponentialRampToValueAtTime(.001,at+d*.9);o.connect(g).connect(ac.destination);o.start(at);o.stop(at+d);at+=d*.95}}catch(e){}}
-$('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'🔕':'🔔';if(!muted)play()};
+let next=0;
+function tune(){let at=next;
+  for(const [n,d] of TUNE){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=N[n];g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.16,at+.02);g.gain.exponentialRampToValueAtTime(.001,at+d*.9);o.connect(g).connect(ac.destination);o.start(at);o.stop(at+d);at+=d*.95}
+  next=at+.6}
+/* repeats until the page is closed */
+function play(){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  if(!mt){next=ac.currentTime+.05;tune();mt=setInterval(()=>{if(next-ac.currentTime<1){next=Math.max(next,ac.currentTime+.05);tune()}},300)}}catch(e){}}
+$('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'🔕':'🔔';if(muted){ac&&ac.suspend()}else play()};
+document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(!muted)ac.resume()});
 /* ---- open ---- */
 let opened=false,typer;
-function type(txt){const el=$('#msg');el.style.minHeight='';el.textContent=txt;el.style.minHeight=el.offsetHeight+'px';el.textContent='';$('#card').scrollTop=0;let i=0;clearInterval(typer);typer=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i>=txt.length){clearInterval(typer);document.body.classList.add('typed')}},24)}
+function type(txt){const el=$('#msg');el.style.minHeight='';el.textContent=txt;el.style.minHeight=el.offsetHeight+'px';el.textContent='';$('#card').scrollTop=0;let i=0;clearInterval(typer);typer=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i>=txt.length){clearInterval(typer);document.body.classList.add('typed');setTimeout(()=>$('#card').scrollTo({top:9999,behavior:'smooth'}),600)}},24)}
 function open(){if(opened)return;opened=true;
   $('#gift').classList.add('open');document.body.classList.add('go');$('#mute').hidden=false;
   if(navigator.vibrate)try{navigator.vibrate([40,40,80])}catch(e){}
